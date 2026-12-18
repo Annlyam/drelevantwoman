@@ -25,7 +25,6 @@
     },
     "bio": "Iwuese T. Ekanem is a seasoned energy professional with over eight years of experience spanning stakeholder engagement, strategic business development, leadership and project management. \n\nShe holds a bachelors  degree in Petroleum Chemistry from Nigerian Turkish Nile University, now known as Nile University of Nigeria, and a masters degree in International Oil and Gas Management from the prestigious University of Dundee in Scotland, United Kingdom. \n\nIwuese has also completed executive certifications in Global Energy and  Environmental Politics from Harvard University, Strategy Execution from Harvard Business School Online, and Leading 21st Century Teams from Lagos Business School."
   },
-
   {
     "name": "Nguavese Jennifer Tokula",
     "role": "Board of Director",
@@ -130,32 +129,6 @@
     }
   },
   {
-    "name": "Treasure Babalola",
-    "role": "Brand Manager",
-    "image": "/assets/images/team/treasure_babalola_brand_manager.jpg",
-    "featured": false,
-    "hierarchy": 3,
-    "social": {
-      "linkedin": "https://www.linkedin.com/in/treasure-babalola-a4791b1b4",
-      "instagram": "#",
-      "twitter": "#"
-    },
-    "bio": "Babalola Treasure is a communications, brand, and campaign manager for The Relevant Woman, and a creative ideator with over three years of experience in building, positioning, and scaling brands. His work spans corporate, personal, and private brands, where he develops digital solutions that drive sustainability and long-term growth.\n\nAs an ideator, he has contributed significantly to brand strategy, messaging, and architecture, with professional experience across sectors including agriculture and energy. He has also successfully pioneered and managed initiatives from their maiden editions, notably African Writers Connect 1.0 and 2.0 and Beyond the Easel 1.0, demonstrating a strong ability to translate ideas into structured, impactful programs.\n\nTreasure is an alumnus of Nasarawa State University and an active member of the Creative Writers Association (Keffi Chapter) and African Writers Connect. A prolific poet, he has written over 100 poems and is widely recognized for his critical engagement with literature across genres.\n\nHe is equally the Executive Director of AESYRS Foundation, contributing to youth empowerment initiatives across Nigeria. As an Editorial Manager, he has edited and proofread over a hundred legal and non-legal articles, reflecting strong editorial judgment and attention to detail.\n\nBabalola Treasure works at the intersection of strategy, creativity, and literature, positioning him as a versatile professional in communications, branding, and the creative arts."
-  },
-  {
-    "name": "Solomon O. Olagoroye",
-    "role": "IT, Media & Marketing",
-    "image": "/assets/images/team/solomon_o_olagoroye_it_media_marketing_2.jpg",
-    "featured": false,
-    "hierarchy": 4,
-    "social": {
-      "linkedin": "https://www.linkedin.com/in/femi-olagoroye-a560a615",
-      "instagram": "#",
-      "twitter": "#"
-    },
-    "bio": "Solomon O. Olagoroye works at the intersection of technology, media, and brand growth. He leads IT, Media & Marketing at The Relevant Woman, where he builds digital systems that support storytelling, audience growth, and measurable results. \n\nAlongside this, he works with Omaplex Law Firm in the Communications Department as Head of Technology and Operations, partnering with the PR, branding, and marketing teams to ensure the technology and operations behind public communications are solid, efficient, and dependable.Solomon combines software engineering with media and brand strategy, helping organisations turn vision into practical execution.\n\n His work includes websites, internal tools, and digital platforms built for everyday use, many of which are available on his GitHub at github.com/femiwebdev.He is curious about how technology shapes people, businesses, and opportunities, especially within Africa's growing digital landscape. He believes relevance is not accidental; it is built through clarity, consistency, and work that delivers real value."
-  },
-  {
     "name": "Mercy D. Shamaki",
     "role": "Events and Operations",
     "image": "/assets/images/team/mercy_shamaki_events_and_operations.jpg",
@@ -167,44 +140,5 @@
       "twitter": "#"
     },
     "bio": "Mercy D. Shamaki is the Event and Operations Manager of The Relevant Woman. In this role, she ensures that the team work efficiently and effectively for the success of every event through value communication, building awareness and publicity, partnerships and brand perception.\n\nWith expertise in Moderating panel discussions and event hosting for Design Consulting Agencies and Space related initiatives, Mercy brings on board over three years of experience in shaping conversations for the benefit of the rising generation, especially women. She values every opportunity to improve, execute and learn from experts who serve as leverage.\n\nMercy's passion for personal leadership has led her to engage in volunteering projects with communities and organisations like GOTNI Leadership Centre, Speakers' Cafe, Beyond The Classroom, Space Generation Advisory Council and many more.\n\nIn December 2024, she was was awarded the Spotlight Volunteer by GOTNI Leadership Centre, as the first to receive such commendation and setting the example for others to follow. In December 2025, she came up as part of the top ten students at I-Train Africa in the Workplace Fundamental Skills program. This gave her access to exclusive opportunities. \nShe also shares ideas through her social platforms to continue impactful conversations."
-  },
-  {
-    "name": "Cynthia Kyala Christopher",
-    "role": "Social Media Manager",
-    "image": "/assets/images/team/cynthia_christopher_social_media_manager.jpg",
-    "featured": false,
-    "hierarchy": 4,
-    "social": {
-      "linkedin": "https://www.linkedin.com/in/cynthia-kyala-christopher-583759376",
-      "instagram": "#",
-      "twitter": "#"
-    },
-    "bio": "Cynthia Kyala Christopher is the Social Media Manager of The Relevant Woman, where she drives digital visibility, content strategy, and audience engagement with a structured and results-focused approach. Naturally curious and open-minded, she continuously learns, experiments with innovative ideas, and adapts quickly to strengthen creative performance and brand consistency.\n\nBeyond The Relevant Woman, she is a Mass Communication & Media Studies enthusiast with a focus on Public Relations. She also offers personal assistance to high-profile individuals. \n\nShe is also Freelance Talent Manager for a modeling group, and the CEO of Kay's Empire, a beauty brand specializing in professional makeup artistry, hairstyling, and creative gift packaging. She is also a Graphics Designer, bringing strong visual precision into every project."
-  },
-  {
-    "name": "Nguter Esther Terlumun",
-    "role": "Publicity Personnel",
-    "image": "/assets/images/team/esther_terlumun_publicity_personnel.jpg",
-    "featured": false,
-    "hierarchy": 4,
-    "social": {
-      "linkedin": "https://www.linkedin.com/in/esther-terlumun-jia-203a0b38b",
-      "instagram": "#",
-      "twitter": "#"
-    },
-    "bio": "Nguter Esther Terlumun serves as the Publicity Personnel at The Relevant Woman, where she crafts compelling narratives and drives digital engagement. \n\nWith a passion for connecting brands with audiences through impactful communication, Esther plays a vital role in enhancing the organization's outreach.\n\nIn addition to her professional pursuits, she is a Doctor of Pharmacy student and the founder of \"SHE is Royalty.\" As a social media enthusiast, content creator, and advocate for natural hair, Esther embraces her identity as a Christ-follower. \n\nShe is dedicated to continuous learning and is always exploring innovative ways to connect people with purpose."
-  },
-  {
-    "name": "Gift Omeghie Ilogho",
-    "role": "Volunteer Content Writer (Emails)",
-    "image": "/assets/images/team/gift_ilogho_volunteer_content_writer_emails.jpg",
-    "featured": false,
-    "hierarchy": 5,
-    "social": {
-      "linkedin": "https://www.linkedin.com/in/omeghie-gift-ilogho-42aa64359",
-      "instagram": "#",
-      "twitter": "#"
-    },
-    "bio": "Ilogho Omeghie Gift is a purpose-driven content creator at The Relevant Woman, where she crafts compelling, values-centered email content that connects, inspires, and empowers women. \n\nShe studies law with a strong foundation in advocacy and service, and has served as an SDGs Ambassador, reflecting her commitment to social impact and sustainable development. \n\nHer interests lie in impactful writing, leadership, advocacy, and using storytelling as a tool for influence and change."
   }
 ]
