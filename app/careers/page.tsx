@@ -45,6 +45,7 @@ export default function CareersPage() {
     "Backend Developer",
     "Product Designer",
     "UI/UX Designer",
+    "Graphic Designer",
   ];
 
   return (

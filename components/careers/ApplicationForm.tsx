@@ -12,6 +12,7 @@ const ROLES = [
   "Backend Developer",
   "Product Designer",
   "UI/UX Designer",
+  "Graphic Designer",
 ];
 
 export default function ApplicationForm() {
