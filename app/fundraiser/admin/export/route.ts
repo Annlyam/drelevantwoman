@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get("type") === "emails" ? "emails" : "donations";
   const { donations, people, donated, errors } = await dashboardData();
   // Never hand out a file that silently lacks records.
-  if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 502 });
+  if (errors.some((e) => e.includes("could not be loaded"))) return NextResponse.json({ error: errors.join(" ") }, { status: 502 });
 
   const rows =
     type === "donations"

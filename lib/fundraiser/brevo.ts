@@ -1,5 +1,5 @@
 import { PROGRAM, required, siteUrl } from "./config";
-import { invitationHtml, personalise } from "./template";
+import { invitationHtml, invitationText, personalise } from "./template";
 import { inviteToken } from "./token";
 import type { BrevoEvent } from "./activity";
 
@@ -47,39 +47,55 @@ export async function sendInvitation(invite: {
 }): Promise<void> {
   const base = siteUrl();
   const token = inviteToken(invite.email);
+  const letter = {
+    name: invite.name,
+    message: invite.message,
+    donateUrl: `${base}?i=${token}`,
+    unsubscribeUrl: `${base}/unsubscribe?i=${token}`,
+  };
   await brevo("/smtp/email", {
     sender: { name: "The Relevant Woman", email: required("EMAIL_FROM") },
     replyTo: { email: process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com" },
     to: [invite.name ? { email: invite.email, name: invite.name } : { email: invite.email }],
     subject: (invite.test ? "[TEST] " : "") + personalise(invite.subject, invite.name),
-    htmlContent: invitationHtml({
-      name: invite.name,
-      message: invite.message,
-      donateUrl: `${base}?i=${token}`,
-      unsubscribeUrl: `${base}/unsubscribe?i=${token}`,
-    }),
+    htmlContent: invitationHtml(letter),
+    textContent: invitationText(letter),
     // The tag is how the dashboard finds these emails again. Tests are kept out of it.
     tags: [invite.test ? `${PROGRAM}-test` : PROGRAM],
   });
 }
 
 // Brevo allows very few calls to the events report (about 5 a minute), so results are briefly reused.
-let cache: { at: number; events: BrevoEvent[] } | undefined;
+type Report = { events: BrevoEvent[]; unmatched: { total: number; tags: string[]; fields: string[] } };
+let cache: ({ at: number } & Report) | undefined;
 const PAGE = 2500;
+const OURS = new RegExp(`${PROGRAM}(?!-test)`);
 
-/** Email activity for this program over the last 90 days (the longest window Brevo will return). */
-export async function emailEvents(fresh = false): Promise<BrevoEvent[]> {
-  if (!fresh && cache && Date.now() - cache.at < 60_000) return cache.events;
-  const tags = encodeURIComponent(JSON.stringify([PROGRAM]));
-  const events: BrevoEvent[] = [];
+/**
+ * Email activity for this program over the last 90 days (the longest window Brevo will return).
+ * Matched here rather than with Brevo's tag filter, which returned nothing for tagged emails.
+ */
+export async function emailReport(fresh = false): Promise<Report> {
+  if (!fresh && cache && Date.now() - cache.at < 60_000) return cache;
+  const all: any[] = [];
   for (let page = 0; ; page++) {
     if (page === 4) throw new Error("Too much email activity to read at once.");
-    const data = await brevo(`/smtp/statistics/events?days=90&limit=${PAGE}&offset=${page * PAGE}&tags=${tags}`);
-    events.push(...(data.events ?? []));
+    const data = await brevo(`/smtp/statistics/events?days=90&limit=${PAGE}&offset=${page * PAGE}`);
+    all.push(...(data.events ?? []));
     if ((data.events?.length ?? 0) < PAGE) break;
   }
-  cache = { at: Date.now(), events };
-  return events;
+  const tagOf = (e: any) => String(e.tag ?? e.tags ?? "");
+  cache = {
+    at: Date.now(),
+    events: all.filter((e) => OURS.test(tagOf(e))),
+    // Shown on the dashboard if nothing matches, to reveal what Brevo actually returns. No addresses.
+    unmatched: {
+      total: all.length,
+      tags: [...new Set(all.map((e) => tagOf(e) || "(none)"))].slice(0, 10),
+      fields: Object.keys(all[0] ?? {}),
+    },
+  };
+  return cache;
 }
 
 export const forgetEmailEvents = () => {

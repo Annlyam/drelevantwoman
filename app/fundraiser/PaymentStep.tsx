@@ -18,7 +18,7 @@ const appearance: Appearance = {
 };
 const fonts = [{ cssSrc: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" }];
 
-type Props = { publishableKey: string; clientSecret: string; amountLabel: string; onBack: () => void };
+type Props = { publishableKey: string; clientSecret: Promise<string>; amountLabel: string; onBack: () => void };
 
 export default function PaymentStep({ publishableKey, clientSecret, amountLabel, onBack }: Props) {
   const stripe = useMemo(() => loadStripe(publishableKey), [publishableKey]);
@@ -42,12 +42,13 @@ function PaymentForm({ amountLabel }: { amountLabel: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (state.type === "loading") return <p className="mt-4 text-sm text-white/70">Loading secure payment…</p>;
   if (state.type === "error") return <p role="alert" className="mt-4 text-sm text-red-300">{state.error.message}</p>;
-  const { checkout } = state;
+  // The fields show straight away, so the donor can start typing while Stripe loads.
+  const checkout = state.type === "success" ? state.checkout : null;
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
+    if (!checkout) return;
     setBusy(true);
     setError("");
     try {
@@ -71,9 +72,15 @@ function PaymentForm({ amountLabel }: { amountLabel: string }) {
         Email
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="fr-input mt-1 w-full" />
       </label>
-      <PaymentElement />
+      {checkout ? (
+        <PaymentElement />
+      ) : (
+        <div role="status" className="flex h-40 animate-pulse items-center justify-center rounded-lg bg-white/10 text-sm text-white/70">
+          Loading secure payment…
+        </div>
+      )}
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-      <button disabled={busy} className="fr-btn w-full">{busy ? "Processing…" : `Give ${amountLabel}`}</button>
+      <button disabled={busy || !checkout} className="fr-btn w-full">{busy ? "Processing…" : `Give ${amountLabel}`}</button>
       <p className="text-center text-xs text-white/50">Card details go directly to Stripe. We never see them.</p>
     </form>
   );

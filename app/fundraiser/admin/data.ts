@@ -1,12 +1,12 @@
 import { summarise, type Person } from "@/lib/fundraiser/activity";
-import { emailEvents, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { emailReport, unsubscribedEmails } from "@/lib/fundraiser/brevo";
 import { listDonations, type Donation } from "@/lib/fundraiser/donations";
 
 /** Donations come from Stripe, email activity from Brevo. Either can fail without hiding the other. */
 export async function dashboardData() {
   const [donationResult, emailResult] = await Promise.allSettled([
     listDonations(),
-    Promise.all([emailEvents(), unsubscribedEmails()]),
+    Promise.all([emailReport(), unsubscribedEmails()]),
   ]);
   const errors: string[] = [];
   let donations: Donation[] = [];
@@ -16,8 +16,14 @@ export async function dashboardData() {
   else errors.push(`Donations could not be loaded from Stripe. ${donationResult.reason.message}`);
 
   if (emailResult.status === "fulfilled") {
-    const [events, unsubscribed] = emailResult.value;
+    const [{ events, unmatched }, unsubscribed] = emailResult.value;
     people = summarise(events);
+    if (!events.length && unmatched.total) {
+      errors.push(
+        `Brevo returned ${unmatched.total} email events, none marked as this fundraiser. ` +
+          `Tags seen: ${unmatched.tags.join(", ")}. Fields: ${unmatched.fields.join(", ")}.`,
+      );
+    } else if (!events.length) errors.push("Brevo returned no email events at all for the last 90 days.");
     for (const p of people) if (unsubscribed.has(p.email)) p.unsubscribedAt ??= "yes";
   } else errors.push(`Email activity could not be loaded from Brevo. ${emailResult.reason.message}`);
 

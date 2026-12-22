@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { summarise } from "@/lib/fundraiser/activity";
 import * as auth from "@/lib/fundraiser/auth";
-import { BrevoError, emailEvents, forgetEmailEvents, sendInvitation, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { BrevoError, emailReport, forgetEmailEvents, sendInvitation, unsubscribedEmails } from "@/lib/fundraiser/brevo";
 import { parseRecipients, type Recipient } from "@/lib/fundraiser/recipients";
 
 // Server actions are public endpoints: every one except login must call requireAdmin().
@@ -30,7 +30,7 @@ export async function planAction(list: string) {
   if (recipients.length > 2000) return { error: "Please paste at most 2000 people at a time." };
 
   try {
-    const [events, unsubscribed] = await Promise.all([emailEvents(true), unsubscribedEmails()]);
+    const [{ events }, unsubscribed] = await Promise.all([emailReport(true), unsubscribedEmails()]);
     const emailed = new Set(summarise(events).filter((p) => p.sentAt || p.deliveredAt).map((p) => p.email));
     return {
       send: recipients.filter((r) => !emailed.has(r.email) && !unsubscribed.has(r.email)),
