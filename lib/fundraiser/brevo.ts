@@ -47,16 +47,19 @@ export async function sendInvitation(invite: {
 }): Promise<void> {
   const base = siteUrl();
   const token = inviteToken(invite.email);
+  const replyTo = process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com";
   const letter = {
     name: invite.name,
     message: invite.message,
     donateUrl: `${base}?i=${token}`,
     unsubscribeUrl: `${base}/unsubscribe?i=${token}`,
+    askUrl: `mailto:${replyTo}?subject=${encodeURIComponent("A question about The Relevant Woman")}`,
+    logoUrl: `${new URL(base).origin}/assets/images/logo/rellogo.png`,
   };
   await brevo("/smtp/email", {
     // A real person's address, not "noreply": people are invited to write back.
     sender: { name: SENDER_NAME, email: process.env.FUNDRAISER_EMAIL_FROM || required("EMAIL_FROM") },
-    replyTo: { name: SENDER_NAME, email: process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com" },
+    replyTo: { name: SENDER_NAME, email: replyTo },
     to: [invite.name ? { email: invite.email, name: invite.name } : { email: invite.email }],
     subject: (invite.test ? "[TEST] " : "") + personalise(invite.subject, invite.name),
     htmlContent: invitationHtml(letter),
