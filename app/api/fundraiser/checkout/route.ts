@@ -4,6 +4,16 @@ import { formatMoney, toMinorUnits } from "@/lib/fundraiser/money";
 import { stripe } from "@/lib/fundraiser/stripe";
 import { readInviteToken } from "@/lib/fundraiser/token";
 
+/** A short, safe cause to show on screen. The full error is only in the server log. */
+function reference(err: unknown): string {
+  const e = err as { type?: string; code?: string; param?: string; message?: string };
+  if (e.message?.startsWith("Missing environment variable")) return "setup incomplete";
+  const parts = [e.type, e.code, e.param].filter(Boolean).join(", ") || "server error";
+  // In test mode, say more. Authentication errors are left out as they quote part of the key.
+  const testMode = /^(sk|rk)_test_/.test(process.env.FUNDRAISER_STRIPE_SECRET_KEY ?? "");
+  return testMode && e.type !== "StripeAuthenticationError" ? `${parts}: ${e.message}` : parts;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
@@ -21,6 +31,8 @@ export async function POST(req: NextRequest) {
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
       ui_mode: "elements", // the payment form is our own page, not Stripe's
+      // Managed Payments (on by default for some accounts) does not allow our own payment form.
+      managed_payments: { enabled: false },
       name_collection: { individual: { enabled: true } },
       line_items: [
         {
@@ -40,6 +52,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ clientSecret: session.client_secret, amount });
   } catch (err) {
     console.error("[fundraiser checkout]", err);
-    return NextResponse.json({ error: "We could not start the payment. Please try again." }, { status: 500 });
+    return NextResponse.json(
+      { error: `We could not start the payment. Please try again. (${reference(err)})` },
+      { status: 500 },
+    );
   }
 }

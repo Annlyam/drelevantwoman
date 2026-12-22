@@ -49,7 +49,7 @@ export async function sendInvitation(invite: {
   const token = inviteToken(invite.email);
   await brevo("/smtp/email", {
     sender: { name: "The Relevant Woman", email: required("EMAIL_FROM") },
-    replyTo: { email: process.env.FUNDRAISER_REPLY_TO_EMAIL || required("EMAIL_FROM") },
+    replyTo: { email: process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com" },
     to: [invite.name ? { email: invite.email, name: invite.name } : { email: invite.email }],
     subject: (invite.test ? "[TEST] " : "") + personalise(invite.subject, invite.name),
     htmlContent: invitationHtml({

@@ -146,7 +146,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
         </p>
         <p className="mt-3 text-sm text-white/70">
           Have a question about how funds are used? Write to{" "}
-          <a href="mailto:therelevantw@gmail.com" className="underline">therelevantw@gmail.com</a>.
+          <a href="mailto:drelevantwoman@gmail.com" className="underline">drelevantwoman@gmail.com</a>.
         </p>
       </section>
 
