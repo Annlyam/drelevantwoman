@@ -20,7 +20,8 @@ export async function POST(req: NextRequest) {
 
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
-      submit_type: "donate",
+      ui_mode: "elements", // the payment form is our own page, not Stripe's
+      name_collection: { individual: { enabled: true } },
       line_items: [
         {
           quantity: 1,
@@ -33,11 +34,10 @@ export async function POST(req: NextRequest) {
       ],
       metadata,
       payment_intent_data: { metadata },
-      success_url: `${siteUrl()}/thank-you`,
-      cancel_url: `${siteUrl()}${invitee ? `?i=${encodeURIComponent(token)}` : ""}`,
+      return_url: `${siteUrl()}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     });
 
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ clientSecret: session.client_secret, amount });
   } catch (err) {
     console.error("[fundraiser checkout]", err);
     return NextResponse.json({ error: "We could not start the payment. Please try again." }, { status: 500 });

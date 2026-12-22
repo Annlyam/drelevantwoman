@@ -86,22 +86,41 @@ export const forgetEmailEvents = () => {
   cache = undefined;
 };
 
-// Unsubscribes are kept in a Brevo contact list used only by this fundraiser.
-const listId = () => {
-  const id = Number(required("FUNDRAISER_BREVO_UNSUBSCRIBE_LIST_ID"));
-  if (!Number.isInteger(id) || id <= 0) throw new Error("FUNDRAISER_BREVO_UNSUBSCRIBE_LIST_ID must be a list number");
-  return id;
-};
+// Unsubscribes are kept in a Brevo contact list used only by this fundraiser, created on first use.
+const UNSUBSCRIBE_LIST = "TRW fundraiser unsubscribes";
 
-export async function unsubscribedEmails(): Promise<Set<string>> {
-  const found = new Set<string>();
-  for (let offset = 0; ; offset += 500) {
-    const data = await brevo(`/contacts/lists/${listId()}/contacts?limit=500&offset=${offset}`);
-    for (const c of data.contacts ?? []) if (c.email) found.add(c.email.toLowerCase());
-    if ((data.contacts?.length ?? 0) < 500) return found;
+async function findUnsubscribeLists(): Promise<number[]> {
+  const ids: number[] = [];
+  for (let offset = 0; ; offset += 50) {
+    const data = await brevo(`/contacts/lists?limit=50&offset=${offset}&sort=asc`);
+    for (const list of data.lists ?? []) if (list.name === UNSUBSCRIBE_LIST) ids.push(list.id);
+    if ((data.lists?.length ?? 0) < 50) return ids;
   }
 }
 
+/** Brevo does not promise list names are unique, so every list with our name counts. */
+async function unsubscribeLists(): Promise<number[]> {
+  const existing = await findUnsubscribeLists();
+  if (existing.length) return existing;
+  // A list has to live in a folder.
+  const { folders } = await brevo("/contacts/folders?limit=1&offset=0");
+  const folderId = folders?.[0]?.id ?? (await brevo("/contacts/folders", { name: "TRW fundraiser" })).id;
+  return [(await brevo("/contacts/lists", { name: UNSUBSCRIBE_LIST, folderId })).id];
+}
+
+export async function unsubscribedEmails(): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (const id of await unsubscribeLists()) {
+    for (let offset = 0; ; offset += 500) {
+      const data = await brevo(`/contacts/lists/${id}/contacts?limit=500&offset=${offset}`);
+      for (const c of data.contacts ?? []) if (c.email) found.add(c.email.toLowerCase());
+      if ((data.contacts?.length ?? 0) < 500) break;
+    }
+  }
+  return found;
+}
+
 export async function addUnsubscribe(email: string): Promise<void> {
-  await brevo("/contacts", { email, listIds: [listId()], updateEnabled: true });
+  const [id] = await unsubscribeLists();
+  await brevo("/contacts", { email, listIds: [id], updateEnabled: true });
 }

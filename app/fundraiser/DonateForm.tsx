@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { formatMoney } from "@/lib/fundraiser/money";
+import PaymentStep from "./PaymentStep";
 
-type Props = { currency: string; min: number; max: number; presets: number[]; invitation: string };
+type Props = { currency: string; min: number; max: number; presets: number[]; invitation: string; publishableKey: string };
 
-export default function DonateForm({ currency, min, max, presets, invitation }: Props) {
+export default function DonateForm({ currency, min, max, presets, invitation, publishableKey }: Props) {
   const [amount, setAmount] = useState(String(presets[1] ?? presets[0] ?? min));
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [payment, setPayment] = useState<{ clientSecret: string; amount: number } | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -18,12 +20,25 @@ export default function DonateForm({ currency, min, max, presets, invitation }: 
     try {
       const res = await fetch("/api/fundraiser/checkout", { method: "POST", body: new FormData(e.currentTarget) });
       const data = await res.json();
-      if (!data.url) throw new Error(data.error);
-      window.location.assign(data.url);
+      if (!data.clientSecret) throw new Error(data.error);
+      setPayment(data);
+      setBusy(false);
     } catch (err) {
       setError((err as Error).message || "We could not start the payment. Please try again.");
       setBusy(false);
     }
+  }
+
+  if (payment) {
+    return (
+      <PaymentStep
+        key={payment.clientSecret}
+        publishableKey={publishableKey}
+        clientSecret={payment.clientSecret}
+        amountLabel={formatMoney(payment.amount, currency)}
+        onBack={() => setPayment(null)}
+      />
+    );
   }
 
   return (
@@ -44,8 +59,8 @@ export default function DonateForm({ currency, min, max, presets, invitation }: 
         aria-label={`Other amount in ${currency.toUpperCase()}`}
         placeholder={`Other amount (${currency.toUpperCase()}, ${min}–${max})`} className="fr-input mt-3 w-full" />
       {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-      <button disabled={busy} className="fr-btn mt-4 w-full">{busy ? "Opening secure checkout…" : "Donate"}</button>
-      <p className="mt-3 text-xs text-white/50">Payment is handled securely by Stripe. We never see your card details.</p>
+      <button disabled={busy} className="fr-btn mt-4 w-full">{busy ? "Preparing…" : "Donate"}</button>
+      <p className="mt-3 text-xs text-white/50">Secure payment powered by Stripe.</p>
     </form>
   );
 }

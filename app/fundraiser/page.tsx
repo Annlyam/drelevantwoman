@@ -31,7 +31,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
           </div>
         ))}
       </div>
-      <DonateForm {...settings} invitation={i ?? ""} />
+      <DonateForm
+        {...settings}
+        invitation={i ?? ""}
+        publishableKey={process.env.FUNDRAISER_STRIPE_PUBLISHABLE_KEY ?? ""}
+      />
     </main>
   );
 }

@@ -29,7 +29,7 @@ export async function listDonations(): Promise<Donation[]> {
     donations.push({
       id: s.id,
       date: new Date(s.created * 1000),
-      name: s.customer_details?.name ?? "",
+      name: s.customer_details?.individual_name ?? s.customer_details?.name ?? "",
       email: s.customer_details?.email ?? "",
       amount: s.amount_total ?? 0,
       refunded: charge?.amount_refunded ?? 0,

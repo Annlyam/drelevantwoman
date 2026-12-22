@@ -1,0 +1,80 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { loadStripe, type Appearance } from "@stripe/stripe-js";
+import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
+
+// How Stripe's secure card fields look inside our page.
+const appearance: Appearance = {
+  theme: "night",
+  variables: {
+    colorPrimary: "#f9f871",
+    colorBackground: "#4b3570",
+    colorText: "#ffffff",
+    colorDanger: "#fca5a5",
+    fontFamily: "Inter, Arial, sans-serif",
+    borderRadius: "8px",
+  },
+};
+const fonts = [{ cssSrc: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" }];
+
+type Props = { publishableKey: string; clientSecret: string; amountLabel: string; onBack: () => void };
+
+export default function PaymentStep({ publishableKey, clientSecret, amountLabel, onBack }: Props) {
+  const stripe = useMemo(() => loadStripe(publishableKey), [publishableKey]);
+  return (
+    <div className="fr-card mx-auto mt-8 max-w-md text-left">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl font-bold">Your gift: <span className="text-[#f9f871]">{amountLabel}</span></h2>
+        <button type="button" onClick={onBack} className="cursor-pointer text-sm underline">Change</button>
+      </div>
+      <CheckoutElementsProvider stripe={stripe} options={{ clientSecret, elementsOptions: { appearance, fonts } }}>
+        <PaymentForm amountLabel={amountLabel} />
+      </CheckoutElementsProvider>
+    </div>
+  );
+}
+
+function PaymentForm({ amountLabel }: { amountLabel: string }) {
+  const state = useCheckoutElements();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (state.type === "loading") return <p className="mt-4 text-sm text-white/70">Loading secure payment…</p>;
+  if (state.type === "error") return <p role="alert" className="mt-4 text-sm text-red-300">{state.error.message}</p>;
+  const { checkout } = state;
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await checkout.updateIndividualName(name.trim());
+      // On success Stripe sends the donor on to the thank-you page.
+      const result = await checkout.confirm({ email: email.trim() });
+      if (result.type === "error") setError(result.error.message);
+    } catch {
+      setError("The payment could not be completed. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={pay} className="mt-4 flex flex-col gap-3">
+      <label className="text-sm">
+        Full name
+        <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" className="fr-input mt-1 w-full" />
+      </label>
+      <label className="text-sm">
+        Email
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="fr-input mt-1 w-full" />
+      </label>
+      <PaymentElement />
+      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      <button disabled={busy} className="fr-btn w-full">{busy ? "Processing…" : `Give ${amountLabel}`}</button>
+      <p className="text-center text-xs text-white/50">Card details go directly to Stripe. We never see them.</p>
+    </form>
+  );
+}
