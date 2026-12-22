@@ -27,6 +27,7 @@
     "react-phone-number-input": "^3.4.14",
     "react-use-cart": "^1.14.0",
     "sanity": "^6.7.0",
+    "stripe": "^23.4.0",
     "styled-components": "^6.4.4",
     "swiper": "^11.0.0"
   },

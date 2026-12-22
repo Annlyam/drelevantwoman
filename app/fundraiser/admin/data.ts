@@ -1,0 +1,26 @@
+import { summarise, type Person } from "@/lib/fundraiser/activity";
+import { emailEvents, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { listDonations, type Donation } from "@/lib/fundraiser/donations";
+
+/** Donations come from Stripe, email activity from Brevo. Either can fail without hiding the other. */
+export async function dashboardData() {
+  const [donationResult, emailResult] = await Promise.allSettled([
+    listDonations(),
+    Promise.all([emailEvents(), unsubscribedEmails()]),
+  ]);
+  const errors: string[] = [];
+  let donations: Donation[] = [];
+  let people: Person[] = [];
+
+  if (donationResult.status === "fulfilled") donations = donationResult.value;
+  else errors.push(`Donations could not be loaded from Stripe. ${donationResult.reason.message}`);
+
+  if (emailResult.status === "fulfilled") {
+    const [events, unsubscribed] = emailResult.value;
+    people = summarise(events);
+    for (const p of people) if (unsubscribed.has(p.email)) p.unsubscribedAt ??= "yes";
+  } else errors.push(`Email activity could not be loaded from Brevo. ${emailResult.reason.message}`);
+
+  const donated = new Set(donations.filter((d) => d.status === "paid" && d.invitee).map((d) => d.invitee));
+  return { donations, people, donated, errors };
+}

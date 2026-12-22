@@ -1,0 +1,11 @@
+@reference "../globals.css";
+
+@layer components {
+  .fr-card { @apply rounded-2xl border border-white/10 bg-white/5 p-5; }
+  .fr-input { @apply rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-white placeholder-white/40 focus:ring-2 focus:ring-[#f9f871] focus:outline-none; }
+  .fr-btn { @apply cursor-pointer rounded-lg bg-[#f9f871] px-5 py-2.5 font-bold text-[#3a225c] hover:bg-[#ffbc5c] disabled:cursor-not-allowed disabled:opacity-40; }
+  .fr-btn-outline { @apply cursor-pointer rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-40; }
+  .fr-table { @apply w-full text-left text-sm; }
+  .fr-table th { @apply px-2 py-2 text-xs text-white/60 uppercase; }
+  .fr-table td { @apply border-t border-white/10 px-2 py-2 align-top; }
+}
