@@ -8,7 +8,7 @@ I wanted to write to you personally.
 
 I started The Relevant Woman because I believe every young woman has within her the power to transform not just her own life, but the world around her. We help young women grow in leadership, intelligence and independence, and we are now raising funds to carry that work further.
 
-I would love for you to be part of it. You can read what we do and where your gift goes using the button below.
+I would love for you to be part of it. You can read what we do and where your gift goes using the link below.
 
 If you would like to know more, or simply have a question, just reply to this email. I would be glad to hear from you.
 
@@ -33,26 +33,24 @@ export const personalise = (text: string, name: string) =>
 
 type Invitation = { name: string; message: string; donateUrl: string; unsubscribeUrl: string };
 
-// Deliberately plain, like a letter: banners and heavy styling push mail into Gmail's Promotions tab.
+// Looks like an email typed by hand: no buttons, colours or banners, which push mail into Gmail's Promotions tab.
 export function invitationHtml(opts: Invitation) {
   const paragraphs = personalise(opts.message, opts.name)
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 16px">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:16px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222222">
-  <div style="max-width:580px">
-    ${paragraphs}
-    <p style="margin:24px 0"><a href="${escapeHtml(opts.donateUrl)}" style="display:inline-block;background:#3a225c;color:#ffffff;padding:10px 20px;border-radius:6px;text-decoration:none">Join the movement</a></p>
-    <p style="margin:32px 0 0;font-size:12px;color:#777777">If you would rather not hear about this again, you can <a href="${escapeHtml(opts.unsubscribeUrl)}" style="color:#777777">unsubscribe</a>.</p>
-  </div>
+<html><head><meta charset="utf-8"></head>
+<body>
+  ${paragraphs}
+  <p><a href="${escapeHtml(opts.donateUrl)}">Read about our work and give here</a></p>
+  <p>P.S. If you would rather not hear about this again, you can <a href="${escapeHtml(opts.unsubscribeUrl)}">unsubscribe</a>.</p>
 </body></html>`;
 }
 
 export const invitationText = (opts: Invitation) =>
   `${personalise(opts.message, opts.name)}
 
-Join the movement: ${opts.donateUrl}
+Read about our work and give here: ${opts.donateUrl}
 
-If you would rather not hear about this again, unsubscribe here: ${opts.unsubscribeUrl}`;
+P.S. If you would rather not hear about this again, unsubscribe here: ${opts.unsubscribeUrl}`;

@@ -108,7 +108,7 @@ export function InviteForm() {
         <input value={subject} onChange={(e) => setSubject(e.target.value)} className="fr-input mt-1 w-full" />
       </label>
       <label className="text-sm">
-        Message ({"{first_name}"} or {"{name}"} is replaced for each person; the button and unsubscribe link are added for you)
+        Message ({"{first_name}"} or {"{name}"} is replaced for each person; the donation link and unsubscribe line are added for you)
         <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} className="fr-input mt-1 w-full text-sm" />
       </label>
       <div className="flex flex-wrap gap-3">
