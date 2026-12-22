@@ -1,5 +1,5 @@
 import { PROGRAM, required, siteUrl } from "./config";
-import { invitationHtml, invitationText, personalise } from "./template";
+import { invitationHtml, invitationText, personalise, SENDER_NAME } from "./template";
 import { inviteToken } from "./token";
 import type { BrevoEvent } from "./activity";
 
@@ -54,8 +54,9 @@ export async function sendInvitation(invite: {
     unsubscribeUrl: `${base}/unsubscribe?i=${token}`,
   };
   await brevo("/smtp/email", {
-    sender: { name: "The Relevant Woman", email: required("EMAIL_FROM") },
-    replyTo: { email: process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com" },
+    // A real person's address, not "noreply": people are invited to write back.
+    sender: { name: SENDER_NAME, email: process.env.FUNDRAISER_EMAIL_FROM || required("EMAIL_FROM") },
+    replyTo: { name: SENDER_NAME, email: process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com" },
     to: [invite.name ? { email: invite.email, name: invite.name } : { email: invite.email }],
     subject: (invite.test ? "[TEST] " : "") + personalise(invite.subject, invite.name),
     htmlContent: invitationHtml(letter),

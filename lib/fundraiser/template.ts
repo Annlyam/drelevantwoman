@@ -1,21 +1,35 @@
-export const DEFAULT_SUBJECT = "{name}, an invitation from The Relevant Woman";
+export const SENDER_NAME = "Iveren Ann Lyam";
 
-export const DEFAULT_MESSAGE = `Dear {name},
+export const DEFAULT_SUBJECT = "{first_name}, a personal note from Iveren";
 
-You are invited to join a movement that empowers women in leadership, intelligence and independence.
+export const DEFAULT_MESSAGE = `Dear {first_name},
 
-The Relevant Woman is raising funds to help young women find their voice, sharpen their minds and build lives on their own terms. We believe you are someone who would want to be part of that.
+I wanted to write to you personally.
 
-Every gift counts. Thank you for considering it.
+I started The Relevant Woman because I believe every young woman has within her the power to transform not just her own life, but the world around her. We help young women grow in leadership, intelligence and independence, and we are now raising funds to carry that work further.
 
-With gratitude,
-The Relevant Woman Team`;
+I would love for you to be part of it. You can read what we do and where your gift goes using the button below.
+
+If you would like to know more, or simply have a question, just reply to this email. I would be glad to hear from you.
+
+Warmly,
+Iveren Ann Lyam
+Founder, The Relevant Woman`;
 
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-export const personalise = (text: string, name: string) => text.replaceAll("{name}", () => name || "Friend");
+const TITLES = /^(mr|mrs|ms|miss|mx|dr|prof|rev|pastor|chief|engr|barr|hon|sir|dame|lady|alhaji|hajia)\.?$/i;
+
+/** "Jane Doe" -> "Jane". A name that starts with a title ("Dr. Ada Obi") is kept whole. */
+export function firstName(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return TITLES.test(first) ? name.trim() : first;
+}
+
+export const personalise = (text: string, name: string) =>
+  text.replaceAll("{first_name}", () => firstName(name) || "Friend").replaceAll("{name}", () => name || "Friend");
 
 type Invitation = { name: string; message: string; donateUrl: string; unsubscribeUrl: string };
 
@@ -31,7 +45,7 @@ export function invitationHtml(opts: Invitation) {
   <div style="max-width:580px">
     ${paragraphs}
     <p style="margin:24px 0"><a href="${escapeHtml(opts.donateUrl)}" style="display:inline-block;background:#3a225c;color:#ffffff;padding:10px 20px;border-radius:6px;text-decoration:none">Join the movement</a></p>
-    <p style="margin:32px 0 0;font-size:12px;color:#777777">You received this because The Relevant Woman invited you to this fundraiser. <a href="${escapeHtml(opts.unsubscribeUrl)}" style="color:#777777">Unsubscribe</a></p>
+    <p style="margin:32px 0 0;font-size:12px;color:#777777">If you would rather not hear about this again, you can <a href="${escapeHtml(opts.unsubscribeUrl)}" style="color:#777777">unsubscribe</a>.</p>
   </div>
 </body></html>`;
 }
@@ -41,5 +55,4 @@ export const invitationText = (opts: Invitation) =>
 
 Join the movement: ${opts.donateUrl}
 
-You received this because The Relevant Woman invited you to this fundraiser.
-Unsubscribe: ${opts.unsubscribeUrl}`;
+If you would rather not hear about this again, unsubscribe here: ${opts.unsubscribeUrl}`;
