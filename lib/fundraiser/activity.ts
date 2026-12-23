@@ -1,5 +1,5 @@
 /** One row of Brevo's transactional events report. */
-export type BrevoEvent = { email: string; event: string; date: string; reason?: string; link?: string };
+export type BrevoEvent = { email: string; event: string; date: string; messageId?: string; reason?: string; link?: string };
 
 export type Person = {
   email: string;
@@ -50,4 +50,11 @@ export function stage(p: Person): string {
   if (p.openedAt) return "Opened";
   if (p.deliveredAt) return "Delivered";
   return "Sent";
+}
+
+/** Drops every message sent before `since`, including opens and clicks that happened afterwards. */
+export function sentSince(events: BrevoEvent[], since: string): BrevoEvent[] {
+  const before = (e: BrevoEvent) => Date.parse(e.date) < Date.parse(since);
+  const old = new Set(events.filter(before).map((e) => e.messageId).filter(Boolean));
+  return events.filter((e) => !before(e) && !old.has(e.messageId));
 }

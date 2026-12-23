@@ -41,6 +41,8 @@ function PaymentForm({ amountLabel }: { amountLabel: string }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Stripe's fields appear a few seconds after the session loads; keep the placeholder until they do.
+  const [ready, setReady] = useState(false);
 
   if (state.type === "error") return <p role="alert" className="mt-4 text-sm text-red-300">{state.error.message}</p>;
   // The fields show straight away, so the donor can start typing while Stripe loads.
@@ -72,15 +74,21 @@ function PaymentForm({ amountLabel }: { amountLabel: string }) {
         Email
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="fr-input mt-1 w-full" />
       </label>
-      {checkout ? (
-        <PaymentElement />
-      ) : (
-        <div role="status" className="flex h-40 animate-pulse items-center justify-center rounded-lg bg-white/10 text-sm text-white/70">
-          Loading secure payment…
-        </div>
-      )}
+      <div className={`relative ${ready ? "" : "min-h-40"}`}>
+        {checkout && (
+          <PaymentElement
+            onReady={() => setReady(true)}
+            onLoadError={() => setError("The payment form could not load. Please refresh the page and try again.")}
+          />
+        )}
+        {!ready && !error && (
+          <div role="status" className="absolute inset-0 flex animate-pulse items-center justify-center rounded-lg bg-[#4b3570] text-sm text-white/70">
+            Loading secure payment…
+          </div>
+        )}
+      </div>
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-      <button disabled={busy || !checkout} className="fr-btn w-full">{busy ? "Processing…" : `Give ${amountLabel}`}</button>
+      <button disabled={busy || !checkout || !ready} className="fr-btn w-full">{busy ? "Processing…" : `Give ${amountLabel}`}</button>
       <p className="text-center text-xs text-white/50">Card details go directly to Stripe. We never see them.</p>
     </form>
   );

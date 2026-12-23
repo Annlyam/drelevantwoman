@@ -1,5 +1,6 @@
-import { summarise, type Person } from "@/lib/fundraiser/activity";
+import { sentSince, summarise, type Person } from "@/lib/fundraiser/activity";
 import { emailReport, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { LIVE_SINCE } from "@/lib/fundraiser/config";
 import { listDonations, type Donation } from "@/lib/fundraiser/donations";
 
 /** Donations come from Stripe, email activity from Brevo. Either can fail without hiding the other. */
@@ -17,7 +18,7 @@ export async function dashboardData() {
 
   if (emailResult.status === "fulfilled") {
     const [{ events, unmatched }, unsubscribed] = emailResult.value;
-    people = summarise(events);
+    people = summarise(sentSince(events, LIVE_SINCE));
     if (!events.length && unmatched.total) {
       errors.push(
         `Brevo returned ${unmatched.total} email events, none marked as this fundraiser. ` +

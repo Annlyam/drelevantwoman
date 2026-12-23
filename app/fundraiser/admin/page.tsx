@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { stage } from "@/lib/fundraiser/activity";
 import { isAdmin } from "@/lib/fundraiser/auth";
-import { donationSettings } from "@/lib/fundraiser/config";
+import { donationSettings, LIVE_SINCE } from "@/lib/fundraiser/config";
 import { formatMoney } from "@/lib/fundraiser/money";
 import { liveMode } from "@/lib/fundraiser/stripe";
 import { logoutAction } from "./actions";
@@ -97,7 +97,7 @@ export default async function AdminPage() {
           <a href="/fundraiser/admin/export?type=emails" className="text-sm underline">Download CSV</a>
         </div>
         <p className="mb-3 text-xs text-white/60">
-          Last 90 days, from Brevo. New activity can take a few minutes to appear. Opens are approximate.
+          Emails sent since go-live on {when(LIVE_SINCE)} UTC (up to 90 days), from Brevo. New activity can take a few minutes to appear. Opens are approximate.
         </p>
         <div className="max-h-[32rem] overflow-auto">
           <table className="fr-table">

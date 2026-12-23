@@ -27,3 +27,6 @@ export function donationSettings() {
     .filter((n) => n >= min && n <= max);
   return { currency, min, max, presets };
 }
+
+/** When the fundraiser went live. Emails sent before this were tests and are left off the dashboard. */
+export const LIVE_SINCE = "2026-12-23T12:44:00Z";
