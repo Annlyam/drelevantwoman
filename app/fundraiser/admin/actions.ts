@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { summarise } from "@/lib/fundraiser/activity";
 import * as auth from "@/lib/fundraiser/auth";
-import { BrevoError, emailReport, forgetEmailEvents, sendInvitation, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { invoiceHtml } from "@/lib/fundraiser/invoice";
+import { BrevoError, emailReport, forgetEmailEvents, listGifts, sendInvitation, sendNotice, unsubscribedEmails, updateGifts } from "@/lib/fundraiser/brevo";
 import { parseRecipients, type Recipient } from "@/lib/fundraiser/recipients";
 
 // Server actions are public endpoints: every one except login must call requireAdmin().
@@ -86,4 +87,40 @@ export async function testEmailAction(subject: string, message: string) {
   } catch (err) {
     return { error: (err as Error).message };
   }
+}
+
+export async function giftAction(_: string | null, form: FormData): Promise<string | null> {
+  await auth.requireAdmin();
+  const email = String(form.get("email") ?? "");
+  const id = String(form.get("id") ?? "");
+  const intent = String(form.get("intent") ?? "");
+  try {
+    const gift = (await listGifts()).find((g) => g.email === email && g.id === id);
+    if (!gift) return "That request no longer exists.";
+    const now = new Date().toISOString();
+
+    let bank = "";
+    if (intent === "invoice") {
+      // Typed for this donor: the account to use depends on where they are.
+      bank = String(form.get("bank") ?? "").replace(/\r/g, "").trim().slice(0, 600);
+      if (bank.length < 10) return "Enter the bank details for this donor.";
+      await sendNotice({
+        to: email,
+        tag: "trwf-invoice",
+        subject: `Your invoice ${gift.id} from The Relevant Woman`,
+        html: invoiceHtml(gift, bank, now),
+      });
+    }
+    await updateGifts(email, (gifts) =>
+      intent === "remove"
+        ? gifts.filter((g) => g.id !== id)
+        : gifts.map((g) =>
+            g.id !== id ? g : intent === "invoice" ? { ...g, invoicedAt: now, bank } : intent === "received" ? { ...g, receivedAt: now } : g,
+          ),
+    );
+  } catch (err) {
+    return (err as Error).message;
+  }
+  revalidatePath("/fundraiser/admin");
+  return null;
 }

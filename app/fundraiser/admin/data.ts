@@ -1,20 +1,20 @@
 import { sentSince, summarise, type Person } from "@/lib/fundraiser/activity";
-import { emailReport, unsubscribedEmails } from "@/lib/fundraiser/brevo";
+import { emailReport, listGifts, unsubscribedEmails } from "@/lib/fundraiser/brevo";
 import { LIVE_SINCE } from "@/lib/fundraiser/config";
-import { listDonations, type Donation } from "@/lib/fundraiser/donations";
+import type { DonorGift } from "@/lib/fundraiser/gifts";
 
-/** Donations come from Stripe, email activity from Brevo. Either can fail without hiding the other. */
+/** Both come from Brevo. Either can fail without hiding the other. */
 export async function dashboardData() {
-  const [donationResult, emailResult] = await Promise.allSettled([
-    listDonations(),
+  const [giftResult, emailResult] = await Promise.allSettled([
+    listGifts(),
     Promise.all([emailReport(), unsubscribedEmails()]),
   ]);
   const errors: string[] = [];
-  let donations: Donation[] = [];
+  let gifts: DonorGift[] = [];
   let people: Person[] = [];
 
-  if (donationResult.status === "fulfilled") donations = donationResult.value;
-  else errors.push(`Donations could not be loaded from Stripe. ${donationResult.reason.message}`);
+  if (giftResult.status === "fulfilled") gifts = giftResult.value;
+  else errors.push(`Gift requests could not be loaded from Brevo. ${giftResult.reason.message}`);
 
   if (emailResult.status === "fulfilled") {
     const [{ events, unmatched }, unsubscribed] = emailResult.value;
@@ -28,6 +28,6 @@ export async function dashboardData() {
     for (const p of people) if (unsubscribed.has(p.email)) p.unsubscribedAt ??= "yes";
   } else errors.push(`Email activity could not be loaded from Brevo. ${emailResult.reason.message}`);
 
-  const donated = new Set(donations.filter((d) => d.status === "paid" && d.invitee).map((d) => d.invitee));
-  return { donations, people, donated, errors };
+  const asked = new Set(gifts.flatMap((g) => [g.email, g.invitee]).filter(Boolean));
+  return { gifts, people, asked, errors };
 }

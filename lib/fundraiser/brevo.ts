@@ -2,13 +2,16 @@ import { PROGRAM, required, siteUrl } from "./config";
 import { invitationHtml, invitationText, personalise, SENDER_NAME } from "./template";
 import { inviteToken } from "./token";
 import type { BrevoEvent } from "./activity";
+import { parseGifts, type DonorGift, type Gift } from "./gifts";
 
 export class BrevoError extends Error {
   /** "limit": stop sending. "uncertain": it may have gone out. */
   kind: "rejected" | "limit" | "uncertain";
-  constructor(message: string, kind: BrevoError["kind"]) {
+  status?: number;
+  constructor(message: string, kind: BrevoError["kind"], status?: number) {
     super(message);
     this.kind = kind;
+    this.status = status;
   }
 }
 
@@ -33,10 +36,13 @@ async function brevo(path: string, body?: unknown): Promise<any> {
     throw new BrevoError(
       `Brevo ${response.status}: ${data.message || response.statusText}`,
       accountWide ? "limit" : response.status >= 500 ? "uncertain" : "rejected",
+      response.status,
     );
   }
   return data;
 }
+
+const replyAddress = () => process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com";
 
 export async function sendInvitation(invite: {
   email: string;
@@ -47,7 +53,7 @@ export async function sendInvitation(invite: {
 }): Promise<void> {
   const base = siteUrl();
   const token = inviteToken(invite.email);
-  const replyTo = process.env.FUNDRAISER_REPLY_TO_EMAIL || "drelevantwoman@gmail.com";
+  const replyTo = replyAddress();
   const letter = {
     name: invite.name,
     message: invite.message,
@@ -106,41 +112,79 @@ export const forgetEmailEvents = () => {
   cache = undefined;
 };
 
-// Unsubscribes are kept in a Brevo contact list used only by this fundraiser, created on first use.
+// Lists used only by this fundraiser, created on first use.
 const UNSUBSCRIBE_LIST = "TRW fundraiser unsubscribes";
+const GIFT_LIST = "TRW fundraiser gift requests";
+const GIFT_FIELD = "TRWF_GIFTS";
 
-async function findUnsubscribeLists(): Promise<number[]> {
+/** Brevo does not promise list names are unique, so every list with the name counts. */
+async function listsNamed(name: string): Promise<number[]> {
   const ids: number[] = [];
   for (let offset = 0; ; offset += 50) {
     const data = await brevo(`/contacts/lists?limit=50&offset=${offset}&sort=asc`);
-    for (const list of data.lists ?? []) if (list.name === UNSUBSCRIBE_LIST) ids.push(list.id);
-    if ((data.lists?.length ?? 0) < 50) return ids;
+    for (const list of data.lists ?? []) if (list.name === name) ids.push(list.id);
+    if ((data.lists?.length ?? 0) < 50) break;
   }
-}
-
-/** Brevo does not promise list names are unique, so every list with our name counts. */
-async function unsubscribeLists(): Promise<number[]> {
-  const existing = await findUnsubscribeLists();
-  if (existing.length) return existing;
+  if (ids.length) return ids;
   // A list has to live in a folder.
   const { folders } = await brevo("/contacts/folders?limit=1&offset=0");
   const folderId = folders?.[0]?.id ?? (await brevo("/contacts/folders", { name: "TRW fundraiser" })).id;
-  return [(await brevo("/contacts/lists", { name: UNSUBSCRIBE_LIST, folderId })).id];
+  return [(await brevo("/contacts/lists", { name, folderId })).id];
 }
 
-export async function unsubscribedEmails(): Promise<Set<string>> {
-  const found = new Set<string>();
-  for (const id of await unsubscribeLists()) {
+async function contactsIn(listName: string): Promise<any[]> {
+  const contacts: any[] = [];
+  for (const id of await listsNamed(listName)) {
     for (let offset = 0; ; offset += 500) {
       const data = await brevo(`/contacts/lists/${id}/contacts?limit=500&offset=${offset}`);
-      for (const c of data.contacts ?? []) if (c.email) found.add(c.email.toLowerCase());
+      contacts.push(...(data.contacts ?? []));
       if ((data.contacts?.length ?? 0) < 500) break;
     }
   }
-  return found;
+  return contacts.filter((c) => c.email);
+}
+
+export async function unsubscribedEmails(): Promise<Set<string>> {
+  return new Set((await contactsIn(UNSUBSCRIBE_LIST)).map((c) => c.email.toLowerCase()));
 }
 
 export async function addUnsubscribe(email: string): Promise<void> {
-  const [id] = await unsubscribeLists();
+  const [id] = await listsNamed(UNSUBSCRIBE_LIST);
   await brevo("/contacts", { email, listIds: [id], updateEnabled: true });
+}
+
+export async function listGifts(): Promise<DonorGift[]> {
+  return (await contactsIn(GIFT_LIST))
+    .flatMap((c) => parseGifts(c.attributes?.[GIFT_FIELD]).map((g) => ({ ...g, email: c.email.toLowerCase() })))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Rewrites one donor's gifts. `change` receives what is stored now. */
+export async function updateGifts(email: string, change: (gifts: Gift[]) => Gift[]): Promise<void> {
+  let stored: unknown;
+  try {
+    stored = (await brevo(`/contacts/${encodeURIComponent(email)}?identifierType=email_id`)).attributes?.[GIFT_FIELD];
+  } catch (err) {
+    if (!(err instanceof BrevoError && err.status === 404)) throw err;
+  }
+  try {
+    await brevo(`/contacts/attributes/normal/${GIFT_FIELD}`, { type: "text" });
+  } catch (err) {
+    if (!(err instanceof BrevoError && err.status === 400)) throw err; // 400: it already exists
+  }
+  const [id] = await listsNamed(GIFT_LIST);
+  const gifts = change(parseGifts(stored)).slice(-10);
+  await brevo("/contacts", { email, listIds: [id], attributes: { [GIFT_FIELD]: JSON.stringify(gifts) }, updateEnabled: true });
+}
+
+/** A plain email outside the invitation tracking, so it does not show up in the activity list. */
+export async function sendNotice(mail: { to: string; subject: string; html: string; tag: "trwf-notice" | "trwf-invoice"; replyTo?: string }) {
+  await brevo("/smtp/email", {
+    sender: { name: "The Relevant Woman", email: process.env.FUNDRAISER_EMAIL_FROM || required("EMAIL_FROM") },
+    replyTo: { email: mail.replyTo || replyAddress() },
+    to: [{ email: mail.to }],
+    subject: mail.subject,
+    htmlContent: mail.html,
+    tags: [mail.tag],
+  });
 }

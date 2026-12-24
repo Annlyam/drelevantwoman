@@ -30,19 +30,11 @@ const DONE = [
   ],
 ];
 
+// What the facilitators teach in the Academy.
 const PLANS = [
-  [
-    "Leadership",
-    "Train more young women through leadership development and the Academy, so they can lead themselves and others with confidence.",
-  ],
-  [
-    "Intelligence",
-    "Connect young women with mentors and learning that sharpen their judgement, clarify their purpose and grow their skills.",
-  ],
-  [
-    "Independence",
-    "Build financial literacy, career and business skills, so women can make their own choices and support themselves.",
-  ],
+  ["Leadership", "Facilitators teach women to lead themselves first, then to develop and lead others."],
+  ["Intelligence", "They guide women to clarify their purpose, grow transferable skills and speak with confidence."],
+  ["Independence", "They build career excellence and a wealthy mindset, so women can make their own choices."],
 ];
 
 const heading = "text-2xl font-extrabold sm:text-3xl";
@@ -57,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
           Empower women to <span className="text-[#f9f871]">lead</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/85">
-          Join the movement for women&apos;s leadership, intelligence and independence.
+          Help us pay the facilitators who train young women in leadership, intelligence and independence.
         </p>
       </header>
 
@@ -127,7 +119,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
       </figure>
 
       <section>
-        <h2 className={heading}>What your gift will help us do</h2>
+        <h2 className={heading}>Why we are raising funds</h2>
+        <p className="mt-4 text-white/85">
+          We are raising money to pay the facilitators of The Relevant Woman Academy, the professionals and industry
+          experts who train the women in our programme. Your gift helps keep them teaching.
+        </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {PLANS.map(([title, text]) => (
             <div key={title} className="fr-card">
@@ -141,8 +137,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
       <section className="rounded-2xl border border-[#f9f871]/40 bg-[#f9f871]/10 p-6">
         <h2 className="text-xl font-extrabold">Where your money goes</h2>
         <p className="mt-3 text-white/90">
-          Your gift will be used charitably, for the work described on this page: advancing the leadership, learning and
-          independence of young women. Payments are processed securely by Stripe.
+          Your gift will be used charitably, to pay the facilitators who teach in The Relevant Woman Academy. Gifts are made by bank transfer: fill in your details and we will email you
+          an invoice with our bank details. We will never ask for your card number, PIN or password.
         </p>
         <p className="mt-3 text-sm text-white/70">
           Have a question about how funds are used? Write to{" "}
@@ -153,13 +149,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
       <section className="text-center">
         <h2 className={heading}>Stand with her</h2>
         <p className="mx-auto mt-3 max-w-xl text-white/85">
-          Somewhere a young woman is waiting for the training, the mentor and the confidence to begin. You can help her
-          get there.
+          Somewhere a young woman is waiting for the training and the confidence to begin. You can help put a facilitator
+          in front of her.
         </p>
         <DonateForm
           {...donationSettings()}
           invitation={i ?? ""}
-          publishableKey={process.env.FUNDRAISER_STRIPE_PUBLISHABLE_KEY ?? ""}
         />
       </section>
     </main>

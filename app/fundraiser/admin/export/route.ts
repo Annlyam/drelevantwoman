@@ -2,18 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { stage } from "@/lib/fundraiser/activity";
 import { isAdmin } from "@/lib/fundraiser/auth";
 import { toCsv } from "@/lib/fundraiser/csv";
+import { giftStatus } from "@/lib/fundraiser/gifts";
 import { dashboardData } from "../data";
 
 export async function GET(req: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const type = req.nextUrl.searchParams.get("type") === "emails" ? "emails" : "donations";
-  const { donations, people, donated, errors } = await dashboardData();
+  const type = req.nextUrl.searchParams.get("type") === "emails" ? "emails" : "gifts";
+  const { gifts, people, asked, errors } = await dashboardData();
   // Never hand out a file that silently lacks records.
   if (errors.some((e) => e.includes("could not be loaded"))) return NextResponse.json({ error: errors.join(" ") }, { status: 502 });
 
   const rows =
-    type === "donations"
-      ? donations.map((d) => ({ ...d, amount: d.amount / 100, refunded: d.refunded / 100 }))
+    type === "gifts"
+      ? gifts.map((g) => ({ ...g, amount: g.amount / 100, status: giftStatus(g), invoicedAt: g.invoicedAt ?? "", receivedAt: g.receivedAt ?? "" }))
       : people.map((p) => ({
           email: p.email,
           latest: stage(p),
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
           opened: p.openedAt,
           clicked: p.clickedAt,
           bounced: p.bouncedAt,
-          donated: donated.has(p.email) ? "yes" : "no",
+          askedToGive: asked.has(p.email) ? "yes" : "no",
         }));
 
   return new NextResponse(toCsv(rows), {

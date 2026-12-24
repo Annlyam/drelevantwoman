@@ -6,7 +6,7 @@ export const DEFAULT_MESSAGE = `Dear {first_name},
 
 I wanted to write to you personally.
 
-I started The Relevant Woman because I believe every young woman has within her the power to transform not just her own life, but the world around her. We help young women grow in leadership, intelligence and independence, and we are now raising funds to carry that work further.
+I started The Relevant Woman because I believe every young woman has within her the power to transform not just her own life, but the world around her. We help young women grow in leadership, intelligence and independence, and we are now raising funds to pay the facilitators who teach in The Relevant Woman Academy.
 
 I would love for you to be part of it. You can read what we do and where your gift goes using the button below.
 

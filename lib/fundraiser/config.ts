@@ -4,13 +4,13 @@ export function required(name: string): string {
   return value;
 }
 
-/** Public address of the fundraiser, used in email links and Stripe redirects. */
+/** Public address of the fundraiser, used in email links. */
 export function siteUrl(): string {
   const origin = process.env.FUNDRAISER_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || required("FUNDRAISER_SITE_URL");
   return `${origin.trim().replace(/\/+$/, "")}/fundraiser`;
 }
 
-/** Marks everything this program creates in the shared Stripe and Brevo accounts. */
+/** Marks everything this program creates in the shared Brevo account. */
 export const PROGRAM = "trw-fundraiser";
 
 // Only two-decimal currencies: amounts are stored in minor units (x100).
