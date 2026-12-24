@@ -22,6 +22,8 @@ export async function GET(req: NextRequest) {
           delivered: p.deliveredAt,
           opened: p.openedAt,
           clicked: p.clickedAt,
+          openedByPerson: p.personOpenedAt,
+          clickedByPerson: p.personClickedAt,
           bounced: p.bouncedAt,
           askedToGive: asked.has(p.email) ? "yes" : "no",
         }));

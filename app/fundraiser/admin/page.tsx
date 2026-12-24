@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { stage } from "@/lib/fundraiser/activity";
+import { AUTOMATIC_SECONDS, stage } from "@/lib/fundraiser/activity";
 import { isAdmin } from "@/lib/fundraiser/auth";
 import { donationSettings, LIVE_SINCE } from "@/lib/fundraiser/config";
 import { formatMoney } from "@/lib/fundraiser/money";
@@ -34,8 +34,9 @@ export default async function AdminPage() {
   const counts = {
     Emailed: people.length,
     Delivered: people.filter((p) => p.deliveredAt).length,
-    Opened: people.filter((p) => p.openedAt).length,
-    Clicked: people.filter((p) => p.clickedAt).length,
+    "Opened by a person": people.filter((p) => p.personOpenedAt).length,
+    "Clicked by a person": people.filter((p) => p.personClickedAt).length,
+    "Automatic check only": people.filter((p) => stage(p) === "Automatic check only").length,
     Bounced: people.filter((p) => p.bouncedAt).length,
     Unsubscribed: people.filter((p) => p.unsubscribedAt).length,
     Spam: people.filter((p) => p.spamAt).length,
@@ -111,7 +112,8 @@ export default async function AdminPage() {
           <a href="/fundraiser/admin/export?type=emails" className="text-sm underline">Download CSV</a>
         </div>
         <p className="mb-3 text-xs text-white/60">
-          Emails sent since go-live on {when(LIVE_SINCE)} UTC (up to 90 days), from Brevo. New activity can take a few minutes to appear. Opens are approximate.
+          Emails sent since go-live on {when(LIVE_SINCE)} UTC (up to 90 days), from Brevo. New activity can take a few minutes to appear. &ldquo;By a person&rdquo; is an estimate:
+          opens and clicks within {AUTOMATIC_SECONDS} seconds of delivery, and opens by privacy proxies, are treated as automatic.
         </p>
         <div className="max-h-[32rem] overflow-auto">
           <table className="fr-table">
@@ -122,8 +124,8 @@ export default async function AdminPage() {
                   <td>{p.email}</td>
                   <td>{stage(p)}{p.reason && <p className="max-w-xs text-xs text-red-300">{p.reason}</p>}</td>
                   <td>{when(p.sentAt)}</td>
-                  <td>{when(p.openedAt)}</td>
-                  <td>{when(p.clickedAt)}</td>
+                  <td>{p.personOpenedAt ? when(p.personOpenedAt) : p.openedAt && "Automatic"}</td>
+                  <td>{p.personClickedAt ? when(p.personClickedAt) : p.clickedAt && "Automatic"}</td>
                   <td>{asked.has(p.email) ? "Yes" : ""}</td>
                 </tr>
               ))}
